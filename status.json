@@ -1,0 +1,94 @@
+{
+ "made": 1796685113000,
+ "first_look": "2027-06-07",
+ "verdict": "2027-12-06",
+ "accounts": [
+  {
+   "id": "race-hold",
+   "name": "80/20 hold",
+   "about": "80% gold, 20% crypto, reset every quarter",
+   "race": true,
+   "start": 10000.0,
+   "positions": [
+    {
+     "at": 1796684949000,
+     "cash": 0.0003693043,
+     "PAXG/EUR": 2.30432155,
+     "BTC/EUR": 0.02271602,
+     "ETH/EUR": 0.74486901
+    }
+   ]
+  },
+  {
+   "id": "race-dollar",
+   "name": "Dollar speed",
+   "about": "More crypto when the dollar falls fast",
+   "race": true,
+   "start": 10000.0,
+   "positions": [
+    {
+     "at": 1796684949000,
+     "cash": 3200.0000276852,
+     "PAXG/EUR": 1.95867331,
+     "BTC/EUR": 0.0,
+     "ETH/EUR": 0.0
+    }
+   ]
+  },
+  {
+   "id": "race-profit",
+   "name": "Holder profit",
+   "about": "More crypto when Bitcoin holders' profit trends up",
+   "race": true,
+   "start": 10000.0,
+   "positions": [
+    {
+     "at": 1796684949000,
+     "cash": 4400.0000187136,
+     "PAXG/EUR": 1.61302508,
+     "BTC/EUR": 0.0,
+     "ETH/EUR": 0.0
+    }
+   ]
+  },
+  {
+   "id": "race-team",
+   "name": "Team of 5",
+   "about": "Average of five rules",
+   "race": true,
+   "start": 10000.0,
+   "positions": [
+    {
+     "at": 1796684949000,
+     "cash": 600.0004657715,
+     "PAXG/EUR": 2.62635048,
+     "BTC/EUR": 0.00320295,
+     "ETH/EUR": 0.10502653
+    }
+   ]
+  },
+  {
+   "id": "hold",
+   "name": "Old hold",
+   "about": "Your first paper account, since 4 December. Not in the race",
+   "race": false,
+   "start": 10000.0,
+   "positions": [
+    {
+     "at": 1796346875000,
+     "cash": 0.0001111388,
+     "PAXG/EUR": 2.31758562,
+     "BTC/EUR": 0.020229,
+     "ETH/EUR": 0.667514
+    }
+   ]
+  }
+ ],
+ "last_check": 1796684949000,
+ "missed_weeks": 0,
+ "prices": {
+  "BTC/EUR": 43986.6,
+  "ETH/EUR": 1339.95,
+  "PAXG/EUR": 3467.27
+ }
+}

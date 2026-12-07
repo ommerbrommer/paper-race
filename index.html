@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Paper Race</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#b5432b">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Paper Race">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE work, checked daily on a phone. IDEA a running track: four lanes, one start line.
+   PICTURE the track itself, each runner placed by its gain or loss. COLOUR track red, chalk white, ink; gold for gold.
+   TYPE Barlow Condensed + Barlow. LAYOUT track full bleed on top, prices, chart, holdings. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17110f);--ink:light-dark(#1b1412,#f6efec);--soft:light-dark(#6a5a55,#b9a7a1);--line:light-dark(#e6dcd8,#3a2d29);--track:light-dark(#b5432b,#8c3220);--up:light-dark(#0a6b4b,#5fd3a5);--down:light-dark(#b0201c,#ff8f85);--gold:#d9a514;--btc:#e27a1c;--eth:#5f74d8;--cash:light-dark(#cfc4bf,#574843)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:25px}.num{font-variant-numeric:tabular-nums}
+section,header>div{max-width:820px;margin:auto;padding:0 max(18px,env(safe-area-inset-left))}
+section{padding-top:30px}
+.small{font-size:14px;color:var(--soft)}.up{color:var(--up)}.down{color:var(--down)}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--track);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 0}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;padding-bottom:14px!important}
+.top p{margin:4px 0 0;font-size:15px}
+#live{font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:7px}
+#live i{width:10px;height:10px;border-radius:50%;background:transparent;border:2px solid #fff}#live.on i{background:#fff}
+#track{border-top:2px solid #fff}
+.lane{position:relative;height:86px;border-bottom:2px solid #fff}
+.lane .in{position:relative;height:100%;max-width:820px;margin:auto}
+.lane .lab{position:absolute;left:18px;right:18px;top:8px;display:flex;justify-content:space-between;gap:10px;font-size:17px;font-weight:600}
+.lane .num{font-size:23px;white-space:nowrap}
+.run{position:absolute;left:38px;right:38px;bottom:8px;height:34px}
+.run::before{content:"";position:absolute;top:16px;left:0;right:0;border-top:2px dashed #ffffff66}
+.start{position:absolute;top:-2px;bottom:-2px;width:4px;background:#fff;transform:translateX(-2px)}
+.dot{position:absolute;top:0;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:#fff;color:#8c3220;display:grid;place-items:center;font:700 19px "Barlow Condensed",sans-serif;transition:left .6s}
+.lead .dot{background:var(--gold);color:#1b1412}
+.foot{padding-top:10px!important;padding-bottom:14px!important;font-size:14px}
+</style>
+<header>
+<div class="top"><div><h1>Paper race</h1><p id="day">Fake money, real prices</p></div><span id="live"><i></i><span id="livet">Connecting</span></span></div>
+<main id="track" aria-label="Race standings"></main>
+<div class="foot">White line = start, €10,000 each. Gold number = in front now.</div>
+</header>
+
+<style>
+.rows{margin-top:10px;border-top:2px solid var(--ink)}
+.price{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+.price b{font-weight:600;display:block}.price .num{font-size:25px}
+.price span:last-child{text-align:right;font-weight:600}
+.price[aria-pressed=true]{background:color-mix(in srgb,var(--track) 13%,transparent)}
+.seg{display:flex;gap:4px;margin:14px 0 0}.seg button{flex:1;border-bottom:3px solid transparent;font-weight:600;color:var(--soft)}.seg button[aria-pressed=true]{border-color:var(--track);color:var(--ink)}
+.fig{position:relative;height:230px;margin-top:8px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:500 13px Barlow,sans-serif;fill:var(--soft)}
+</style>
+<section><h2>Prices</h2>
+<div class="rows" id="prices"></div>
+<div class="seg" id="range" role="group" aria-label="Chart period"><button data-d="1">Day</button><button data-d="7">Week</button><button data-d="28">Month</button><button data-d="365">Year</button></div>
+<div class="fig"><svg id="pc" role="img" aria-label="Price chart"></svg></div>
+<p class="small">Gold is PAXG, the gold coin our accounts hold. One coin is one troy ounce (31.1 g).</p>
+</section>
+
+<style>
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px}.key i{display:inline-block;width:16px;height:4px;margin-right:6px;vertical-align:middle}
+</style>
+<section><h2>Race so far</h2><div class="key" id="key"></div><div class="fig"><svg id="rc" role="img" aria-label="Race chart, change since start"></svg></div></section>
+
+<style>
+.acc{padding:14px 0;border-bottom:1px solid var(--line)}.acc>div:first-child{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.bar{display:flex;height:18px;margin:8px 0 6px;gap:2px}.bar i{display:block}
+.facts{margin:10px 0 0;padding:0 0 34px;list-style:none}.facts li{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px}.facts b{text-align:right;font-weight:600}
+</style>
+<section><h2>What each one holds</h2><div id="holds"></div></section>
+<section><h2>Race facts</h2><ul class="facts" id="facts"></ul></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=[['PAXG/EUR','Gold','1 ounce','--gold'],['BTC/EUR','Bitcoin','1 BTC','--btc'],['ETH/EUR','Ethereum','1 ETH','--eth']];
+const COL=['--ink','--track','--eth','--gold'],H=36e5,D=24*H;
+const px={},bid={},chg={},hr={},dy={};let st=null,pick='PAXG/EUR',days=7,ws,last=0,timer;
+const eur=(v,d=0)=>'€'+v.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=2)=>(v>=0?'+':'−')+Math.abs(v).toFixed(d)+'%';
+const when=t=>new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const price=p=>bid[p]||px[p]||(st&&st.prices[p]);
+const worth=(pos,f)=>{let v=pos.cash;for(const[p]of P){const q=pos[p]||0;if(q){const x=f(p);if(!x)return null;v+=q*x}}return v};
+const now=a=>worth(a.positions.at(-1),price);
+const racers=()=>st?st.accounts.filter(a=>a.race):[];
+
+function track(){
+  const r=racers().map(a=>({a,v:now(a)})).filter(x=>x.v!=null);if(!r.length)return;
+  r.forEach(x=>x.g=(x.v/x.a.start-1)*100);
+  const lo=Math.min(-.5,...r.map(x=>x.g)),hi=Math.max(.5,...r.map(x=>x.g)),X=g=>(g-lo)/(hi-lo)*100,top=Math.max(...r.map(x=>x.g));
+  if($('track').children.length!==r.length)$('track').innerHTML=r.map((x,i)=>`<div class="lane"><div class="in"><div class="lab"><span>${esc(x.a.name)}</span><span class="num"></span></div><div class="run"><span class="start"></span><span class="dot">${i+1}</span></div></div></div>`).join('');
+  r.forEach((x,i)=>{const l=$('track').children[i];l.classList.toggle('lead',x.g===top);l.querySelector('.num').textContent=eur(x.v)+'  '+pct(x.g);l.querySelector('.start').style.left=X(0)+'%';l.querySelector('.dot').style.left=X(x.g)+'%'});
+}
+function prices(){
+  $('prices').innerHTML=P.map(([p,n,u])=>`<button class="price" data-p="${p}" aria-pressed="${p===pick}"><span><b>${n}</b><span class="small">${u}</span></span><span class="num">${price(p)?eur(px[p]||price(p)):'–'}</span><span style="grid-column:3" class="${chg[p]>=0?'up':'down'}">${chg[p]==null?'':pct(chg[p],1)}<br><span class="small">${chg[p]==null?'':'24 hours'}</span></span></button>`).join('');
+  document.querySelectorAll('#range button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===days));
+}
+function chart(s,series,fmt,base){
+  const W=s.clientWidth,Hh=s.clientHeight,all=series.flatMap(x=>x.pts);
+  if(all.length<2||!W){s.innerHTML=`<text x="0" y="30">${ws&&ws.readyState===1?'Waiting for data':'No connection to Kraken'}</text>`;return}
+  let lo=Math.min(...all.map(p=>p[1])),hi=Math.max(...all.map(p=>p[1]));if(base!=null){lo=Math.min(lo,base);hi=Math.max(hi,base)}
+  const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;const a=Math.min(...all.map(p=>p[0])),b=Math.max(...all.map(p=>p[0])),R=62,B=24,X=t=>(t-a)/(b-a||1)*(W-R),Y=v=>8+(hi-v)/(hi-lo)*(Hh-B-12);
+  const ticks=[lo+(hi-lo)*.12,(lo+hi)/2,hi-(hi-lo)*.12],dt=t=>new Date(t).toLocaleString('en-GB',b-a<2*D?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short'});
+  s.innerHTML=ticks.map(v=>`<line x1="0" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${W}" y="${Y(v)+4}" text-anchor="end">${fmt(v,hi-lo)}</text>`).join('')+(base!=null?`<line x1="0" x2="${W-R}" y1="${Y(base)}" y2="${Y(base)}" stroke="var(--soft)" stroke-dasharray="4 4"/>`:'')+
+    series.map(x=>`<polyline fill="none" stroke="var(${x.c})" stroke-width="2.5" stroke-linejoin="round" points="${x.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`).join('')+`<text x="0" y="${Hh-4}">${dt(a)}</text><text x="${W-R}" y="${Hh-4}" text-anchor="end">Now</text>`;
+}
+function pts(p,from){const m=Date.now()-from>28*D?dy[p]:hr[p],step=m===dy[p]?D:H;return Object.entries(m||{}).map(([t,c])=>[Math.min(+t+step,Date.now()),c]).filter(x=>x[0]>=from).sort((a,b)=>a[0]-b[0])}
+function charts(){
+  const c=P.find(x=>x[0]===pick)[3];chart($('pc'),[{c,pts:pts(pick,Date.now()-days*D)}],v=>eur(v));
+  const r=racers();if(!r.length)return;
+  $('key').innerHTML=r.map((a,i)=>`<span><i style="background:var(${COL[i%4]})"></i>${esc(a.name)}</span>`).join('');
+  chart($('rc'),r.map((a,i)=>{
+    const from=a.positions[0].at,S=Object.fromEntries(P.map(([p])=>[p,pts(p,from)])),out=[[from,0]];
+    for(const[t]of S['BTC/EUR']){if(Date.now()-t<9e5)continue;const pos=a.positions.filter(x=>x.at<=t).at(-1),v=worth(pos,p=>S[p].filter(x=>x[0]<=t).at(-1)?.[1]);if(v!=null)out.push([t,(v/a.start-1)*100])}
+    const v=now(a);if(v!=null)out.push([Date.now(),(v/a.start-1)*100]);return{c:COL[i%4],pts:out.sort((x,y)=>x[0]-y[0])}}),(v,w)=>pct(v,w<2?2:w<20?1:0),0);
+}
+function holds(){
+  if(!st)return;
+  $('holds').innerHTML=st.accounts.map(a=>{const pos=a.positions.at(-1),v=now(a);if(v==null)return'';
+    const parts=[...P.map(([p,n,,c])=>[n,(pos[p]||0)*price(p)/v*100,c]),['Cash',pos.cash/v*100,'--cash']].filter(x=>x[1]>=.1);
+    return`<div class="acc"><div><span>${esc(a.name)}</span><span class="num">${eur(v)} <span class="${v>=a.start?'up':'down'}">${pct((v/a.start-1)*100)}</span></span></div><div class="bar">${parts.map(x=>`<i style="width:${x[1]}%;background:var(${x[2]})"></i>`).join('')}</div><div class="small">${parts.map(x=>`${x[0]} ${x[1].toFixed(x[1]<10?1:0)}%`).join(', ')}</div><div class="small">${esc(a.about)}</div></div>`}).join('');
+}
+function facts(){
+  if(!st)return;const r=racers()[0],n=r?Math.floor((Date.now()-r.positions[0].at)/D)+1:0;
+  if(r)$('day').textContent='Day '+n+'. Fake money, real prices';
+  const late=Date.now()-st.made>3*D;
+  $('facts').innerHTML=[['Last weekly check',st.last_check?when(st.last_check):'Not yet'],['Missed weeks',st.missed_weeks],['First look',day(Date.parse(st.first_look))],['Verdict',day(Date.parse(st.verdict))],['Laptop last sent data',when(st.made)+(late?' (turn the laptop on)':'')]].map(x=>`<li><span>${x[0]}</span><b class="${late&&x[0][0]==='L'&&x[0][1]==='a'&&x[0][2]==='p'?'down':''}">${esc(x[1])}</b></li>`).join('');
+}
+const all=()=>{track();prices();charts();holds();facts()};
+let due=0;const soon=()=>{if(!due)due=setTimeout(()=>{due=0;all()},800)};
+function live(on){$('live').classList.toggle('on',on);$('livet').textContent=on?'Live':'Not live'}
+function open(){
+  clearTimeout(timer);if(ws){ws.onclose=null;ws.close()}
+  ws=new WebSocket('wss://ws.kraken.com/v2');const symbol=P.map(x=>x[0]);
+  ws.onopen=()=>{for(const params of[{channel:'ticker',symbol,event_trigger:'bbo'},{channel:'ohlc',symbol,interval:60},{channel:'ohlc',symbol,interval:1440}])ws.send(JSON.stringify({method:'subscribe',params}))};
+  ws.onmessage=e=>{last=Date.now();const m=JSON.parse(e.data);
+    if(m.channel==='ticker'){for(const x of m.data){px[x.symbol]=x.last;bid[x.symbol]=x.bid;chg[x.symbol]=x.change_pct}live(true);soon()}
+    if(m.channel==='ohlc'){for(const x of m.data){const k=x.interval===60?hr:dy;(k[x.symbol]??={})[Date.parse(x.interval_begin)]=x.close}soon()}};
+  ws.onclose=()=>{live(false);charts();timer=setTimeout(open,5000)};
+}
+async function load(){try{const r=await fetch('status.json?'+Date.now(),{cache:'no-store'});if(r.ok){st=await r.json();try{localStorage.race=JSON.stringify(st)}catch{}}}catch{}
+  if(!st)try{st=JSON.parse(localStorage.race)}catch{}all()}
+$('prices').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.dataset.p;prices();charts()}};
+$('range').onclick=e=>{const b=e.target.closest('button');if(b){days=+b.dataset.d;prices();charts()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(Date.now()-last>15e3)open()}});
+setInterval(()=>{if(!document.hidden&&Date.now()-last>3e4){live(false);open()}},3e4);setInterval(load,6e5);
+const ro=new ResizeObserver(charts);ro.observe($('pc'));
+load();open();
+}
+</script></body></html>
