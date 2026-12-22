@@ -1,5 +1,5 @@
 {
- "made": 1797866756000,
+ "made": 1797924356000,
  "first_look": "2027-06-07",
  "verdict": "2027-12-06",
  "accounts": [
@@ -84,11 +84,11 @@
    ]
   }
  ],
- "last_check": 1797206949000,
+ "last_check": 1797922446000,
  "missed_weeks": 0,
  "prices": {
-  "BTC/EUR": 42105.2,
-  "ETH/EUR": 1380.13,
-  "PAXG/EUR": 3358.19
+  "BTC/EUR": 41973.9,
+  "ETH/EUR": 1358.55,
+  "PAXG/EUR": 3351.0
  }
 }
